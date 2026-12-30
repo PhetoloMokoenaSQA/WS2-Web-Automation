@@ -16,7 +16,8 @@ Keep `.env` private and add:
 
 ```env
 BASE_URL=http://localhost:3000
-TEST_USER_PASSWORD=123456
+TEST_USER_PASSWORD=your-test-password-here
+TEST_USER_SECURITY_ANSWER=your-test-answer-here
 ```
 
 Do not commit `.env`. Add `.env.example` to Git instead. Merge the lines from `.gitignore.additions` into your existing `.gitignore`; do not replace unrelated ignore rules.
