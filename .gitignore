@@ -1,0 +1,21 @@
+
+
+# Node.js dependencies
+node_modules/
+
+# Playwright test results and reports
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# BDD generated files
+.features-gen/
+bdd-test-results/
+bdd-playwright-report/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
