@@ -1,7 +1,14 @@
 
+
 name: Juice Shop Playwright Tests
 
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 1 * * *'
   workflow_dispatch:
 
 permissions:
@@ -13,7 +20,8 @@ concurrency:
 
 jobs:
   test:
-    name: UI and BDD regression
+    if: ${{ vars.ENABLE_E2E_CI == 'true' }}
+    name: UI and BDD Regression
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -36,6 +44,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Run TypeScript validation
+        run: npm run typecheck
 
       - name: Check required test configuration
         shell: bash
@@ -64,7 +75,7 @@ jobs:
 
           for attempt in $(seq 1 60); do
             if curl --fail --silent "$BASE_URL" >/dev/null; then
-              echo "Juice Shop is ready at $BASE_URL"
+              echo "Juice Shop is ready."
               exit 0
             fi
             sleep 2
@@ -73,9 +84,6 @@ jobs:
           echo "Juice Shop did not become ready."
           docker logs juice-shop || true
           exit 1
-
-      - name: Run TypeScript validation
-        run: npm run typecheck
 
       - name: Run Playwright UI tests
         id: ui_tests
