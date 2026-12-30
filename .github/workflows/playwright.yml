@@ -15,12 +15,13 @@ jobs:
     name: UI and BDD regression
     runs-on: ubuntu-latest
     timeout-minutes: 60
-   env:
-  BASE_URL: http://127.0.0.1:3000
-  CI: 'true'
-  TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
-  TEST_USER_SECURITY_ANSWER: ${{ secrets.TEST_USER_SECURITY_ANSWER }}
-  JUICE_SHOP_IMAGE: ${{ vars.JUICE_SHOP_IMAGE || 'bkimminich/juice-shop:latest' }}
+
+    env:
+      BASE_URL: http://127.0.0.1:3000
+      CI: 'true'
+      TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+      TEST_USER_SECURITY_ANSWER: ${{ secrets.TEST_USER_SECURITY_ANSWER }}
+      JUICE_SHOP_IMAGE: ${{ vars.JUICE_SHOP_IMAGE || 'bkimminich/juice-shop:latest' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
