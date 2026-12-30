@@ -68,14 +68,14 @@ if (!securityAnswer) {
             '/api/Users',
             {
                 data: {
-                    email,
-                    password,
-                    passwordRepeat: password,
-                    securityQuestion: {
-                        id: questionId
-                    },
-                    securityAnswer: 'TestAnswer123'
-                }
+    email,
+    password,
+    passwordRepeat: password,
+    securityQuestion: {
+        id: questionId
+    },
+    securityAnswer: securityAnswer
+}
             }
         );
 
