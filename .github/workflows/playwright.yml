@@ -55,11 +55,16 @@ jobs:
           docker logs juice-shop || true
           exit 1
 
-      - name: Check required test configuration
+            - name: Check required test configuration
         shell: bash
         run: |
           if [[ -z "${TEST_USER_PASSWORD:-}" ]]; then
             echo "::error::Add TEST_USER_PASSWORD as a GitHub Actions repository secret."
+            exit 1
+          fi
+
+          if [[ -z "${TEST_USER_SECURITY_ANSWER:-}" ]]; then
+            echo "::error::Add TEST_USER_SECURITY_ANSWER as a GitHub Actions repository secret."
             exit 1
           fi
 
