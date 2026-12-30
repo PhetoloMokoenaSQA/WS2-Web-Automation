@@ -1,39 +1,5 @@
 
-      - name: Start OWASP Juice Shop
-        id: start_juice_shop
-        shell: bash
-        run: |
-          set -euo pipefail
-          docker pull "$JUICE_SHOP_IMAGE"
-          docker run -d --rm --name juice-shop -p 3000:3000 "$JUICE_SHOP_IMAGE"
-
-          for attempt in $(seq 1 60); do
-            if curl --fail --silent "$BASE_URL" >/dev/null; then
-              echo "Juice Shop is ready at $BASE_URL"
-              exit 0
-            fi
-            sleep 2
-          done
-
-          echo "Juice Shop did not become ready. Container logs:"
-          docker logs juice-shop || true
-          exit 1
-
-      - name: Check required test configuration
-        shell: bash
-        run: |
-          if [[ -z "${TEST_USER_PASSWORD:-}" ]]; then
-            echo "::error::TEST_USER_PASSWORD is missing."
-            exit 1
-          fi
-
-          if [[ -z "${TEST_USER_SECURITY_ANSWER:-}" ]]; then
-            echo "::error::TEST_USER_SECURITY_ANSWER is missing."
-            exit 1
-          fi
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium firefox webkit
+name: Juice Shop Playwright Tests
 
 on:
   workflow_dispatch:
@@ -71,11 +37,28 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check required test configuration
+        shell: bash
+        run: |
+          if [[ -z "${TEST_USER_PASSWORD:-}" ]]; then
+            echo "::error::TEST_USER_PASSWORD is missing."
+            exit 1
+          fi
+
+          if [[ -z "${TEST_USER_SECURITY_ANSWER:-}" ]]; then
+            echo "::error::TEST_USER_SECURITY_ANSWER is missing."
+            exit 1
+          fi
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
       - name: Start OWASP Juice Shop
         id: start_juice_shop
         shell: bash
         run: |
           set -euo pipefail
+
           docker pull "$JUICE_SHOP_IMAGE"
           docker run -d --rm --name juice-shop -p 3000:3000 "$JUICE_SHOP_IMAGE"
 
@@ -84,28 +67,13 @@ jobs:
               echo "Juice Shop is ready at $BASE_URL"
               exit 0
             fi
+
             sleep 2
           done
 
-          echo "Juice Shop did not become ready. Container logs:"
+          echo "Juice Shop did not become ready."
           docker logs juice-shop || true
           exit 1
-
-            - name: Check required test configuration
-        shell: bash
-        run: |
-          if [[ -z "${TEST_USER_PASSWORD:-}" ]]; then
-            echo "::error::Add TEST_USER_PASSWORD as a GitHub Actions repository secret."
-            exit 1
-          fi
-
-          if [[ -z "${TEST_USER_SECURITY_ANSWER:-}" ]]; then
-            echo "::error::Add TEST_USER_SECURITY_ANSWER as a GitHub Actions repository secret."
-            exit 1
-          fi
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Run Playwright UI tests
         id: ui_tests
@@ -115,64 +83,6 @@ jobs:
         id: bdd_tests
         if: ${{ always() && steps.start_juice_shop.outcome == 'success' }}
         run: npm run test:bdd
-
-      - name: Import JUnit results into Xray Cloud (optional)
-        if: ${{ always() && steps.start_juice_shop.outcome == 'success' }}
-        shell: bash
-        env:
-          XRAY_CLIENT_ID: ${{ secrets.XRAY_CLIENT_ID }}
-          XRAY_CLIENT_SECRET: ${{ secrets.XRAY_CLIENT_SECRET }}
-          XRAY_PROJECT_KEY: ${{ vars.XRAY_PROJECT_KEY }}
-          XRAY_TEST_PLAN_KEY: ${{ vars.XRAY_TEST_PLAN_KEY }}
-        run: |
-          set -euo pipefail
-
-          if [[ -z "${XRAY_CLIENT_ID:-}" || -z "${XRAY_CLIENT_SECRET:-}" || -z "${XRAY_PROJECT_KEY:-}" ]]; then
-            echo "Xray import skipped: configure XRAY_CLIENT_ID, XRAY_CLIENT_SECRET and XRAY_PROJECT_KEY to enable it."
-            exit 0
-          fi
-
-          AUTH_PAYLOAD=$(jq -n \
-            --arg client_id "$XRAY_CLIENT_ID" \
-            --arg client_secret "$XRAY_CLIENT_SECRET" \
-            '{client_id: $client_id, client_secret: $client_secret}')
-
-          TOKEN=$(curl --fail --silent --show-error \
-            -H 'Content-Type: application/json' \
-            -H 'Accept: text/plain' \
-            -X POST \
-            --data "$AUTH_PAYLOAD" \
-            https://xray.cloud.getxray.app/api/v2/authenticate | tr -d '"')
-
-          if [[ -z "$TOKEN" ]]; then
-            echo "::error::Xray authentication returned an empty token."
-            exit 1
-          fi
-
-          IMPORTED=0
-          for REPORT in test-results/junit.xml bdd-test-results/junit.xml; do
-            if [[ ! -f "$REPORT" ]]; then
-              echo "Skipping missing report: $REPORT"
-              continue
-            fi
-
-            QUERY="projectKey=$(jq -rn --arg value "$XRAY_PROJECT_KEY" '$value | @uri')"
-            if [[ -n "${XRAY_TEST_PLAN_KEY:-}" ]]; then
-              QUERY+="&testPlanKey=$(jq -rn --arg value "$XRAY_TEST_PLAN_KEY" '$value | @uri')"
-            fi
-
-            curl --fail --silent --show-error \
-              -H "Authorization: Bearer $TOKEN" \
-              -H 'Content-Type: text/xml' \
-              --data-binary "@$REPORT" \
-              "https://xray.cloud.getxray.app/api/v2/import/execution/junit?$QUERY"
-            echo "Imported $REPORT into Xray."
-            IMPORTED=$((IMPORTED + 1))
-          done
-
-          if [[ "$IMPORTED" -eq 0 ]]; then
-            echo "No JUnit reports were found to import."
-          fi
 
       - name: Upload Playwright reports and failure evidence
         if: ${{ always() }}
