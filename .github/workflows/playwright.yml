@@ -67,13 +67,15 @@ jobs:
               echo "Juice Shop is ready at $BASE_URL"
               exit 0
             fi
-
             sleep 2
           done
 
           echo "Juice Shop did not become ready."
           docker logs juice-shop || true
           exit 1
+
+      - name: Run TypeScript validation
+        run: npm run typecheck
 
       - name: Run Playwright UI tests
         id: ui_tests
@@ -84,7 +86,7 @@ jobs:
         if: ${{ always() && steps.start_juice_shop.outcome == 'success' }}
         run: npm run test:bdd
 
-      - name: Upload Playwright reports and failure evidence
+      - name: Upload test reports and failure evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
