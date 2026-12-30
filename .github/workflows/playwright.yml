@@ -1,4 +1,39 @@
-name: Juice Shop Playwright Tests
+
+      - name: Start OWASP Juice Shop
+        id: start_juice_shop
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull "$JUICE_SHOP_IMAGE"
+          docker run -d --rm --name juice-shop -p 3000:3000 "$JUICE_SHOP_IMAGE"
+
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent "$BASE_URL" >/dev/null; then
+              echo "Juice Shop is ready at $BASE_URL"
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "Juice Shop did not become ready. Container logs:"
+          docker logs juice-shop || true
+          exit 1
+
+      - name: Check required test configuration
+        shell: bash
+        run: |
+          if [[ -z "${TEST_USER_PASSWORD:-}" ]]; then
+            echo "::error::TEST_USER_PASSWORD is missing."
+            exit 1
+          fi
+
+          if [[ -z "${TEST_USER_SECURITY_ANSWER:-}" ]]; then
+            echo "::error::TEST_USER_SECURITY_ANSWER is missing."
+            exit 1
+          fi
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
 
 on:
   workflow_dispatch:
