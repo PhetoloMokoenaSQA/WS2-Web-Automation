@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
- "scripts": {
+  "scripts": {
     "test": "playwright test",
     "test:chromium": "playwright test --project=chromium",
     "test:all-browsers": "playwright test",
@@ -12,7 +12,7 @@
     "test:all": "npm run test && npm run test:bdd",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit"
-},
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
