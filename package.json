@@ -11,7 +11,7 @@
     "test:bdd": "npm run bdd:gen && playwright test --config playwright.bdd.config.ts",
     "test:all": "npm run test && npm run test:bdd",
     "report": "playwright show-report"
-},
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -19,10 +19,10 @@
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
-    "playwright-bdd": "^10.0.0"
+    "playwright-bdd": "^10.0.0",
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "dotenv": "^18.0.10"
   }
 }
-

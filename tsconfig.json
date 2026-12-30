@@ -1,0 +1,32 @@
+
+
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "strict": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": [
+    "playwright.config.ts",
+    "playwright.bdd.config.ts",
+    "pages/**/*.ts",
+    "helpers/**/*.ts",
+    "fixtures/**/*.ts",
+    "steps/**/*.ts",
+    "tests/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "test-results",
+    "playwright-report",
+    ".features-gen",
+    "bdd-test-results",
+    "bdd-playwright-report"
+  ]
+}
