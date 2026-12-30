@@ -1,28 +1,34 @@
 
 
 import { Page, Locator } from '@playwright/test';
+import { StartupPage } from './StartupPage';
 
-export class HomePage {
-    readonly page: Page;
+export class HomePage extends StartupPage {
     readonly welcomeBanner: Locator;
     readonly searchButton: Locator;
 
     constructor(page: Page) {
-        this.page = page;
+        super(page);
 
         this.welcomeBanner = page.locator('app-welcome-banner');
-        this.searchButton = page.locator('button[aria-label="Search"]');
+
+        this.searchButton = page.locator(
+            'button[aria-label="Search"]'
+        );
     }
 
-    async navigate() {
-        await this.page.goto('/');
+    async navigate(): Promise<void> {
+        await this.goto('/');
     }
 
-    async verifyHomePageLoaded() {
-        await this.welcomeBanner.waitFor({ state: 'visible' });
+    async verifyHomePageLoaded(): Promise<void> {
+        await this.welcomeBanner.waitFor({
+            state: 'visible'
+        });
     }
 
-    async openSearch() {
+    async openSearch(): Promise<void> {
         await this.searchButton.click();
     }
 }
+
