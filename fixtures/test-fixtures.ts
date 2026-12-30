@@ -1,5 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test';
 import { ApiHelper, type TestUser } from '../helpers/ApiHelper';
+import { StartupPage } from '../pages/StartupPage';
 
 type TestFixtures = {
   api: ApiHelper;
@@ -57,18 +58,28 @@ export const test = base.extend<TestFixtures>({
   // Browser is authenticated using the API-created customer's session data.
   loggedInCustomer: async ({ page, api }, use) => {
     const user = await api.createUser();
+
     await seedBrowserAuthentication(page, user);
+
+    // Open the application after preparing authentication
+    await new StartupPage(page).goto('/#/search');
+
     await use(user);
-  },
+},
 
   // Browser is authenticated and the API has already prepared address + basket.
-  loggedInCustomerWithAddressAndBasket: async ({ page, api }, use) => {
+ loggedInCustomerWithAddressAndBasket: async ({ page, api }, use) => {
     const user = await api.createUser();
+
     await api.addAddress(user);
     await api.addProductToBasket(user, DEFAULT_BASKET_PRODUCT);
+
     await seedBrowserAuthentication(page, user);
+
+    await new StartupPage(page).goto('/#/search');
+
     await use(user);
-  },
+},
 });
 
 export { expect };
